@@ -1,0 +1,8 @@
+# Example AdGuard Home DNS rewrites.
+# Add these through the AdGuard Home UI or merge carefully into AdGuardHome.yaml.
+
+rewrites:
+  - domain: home.example.com
+    answer: <CADDY_LXC_IP>
+  - domain: '*.home.example.com'
+    answer: <CADDY_LXC_IP>

@@ -1,0 +1,56 @@
+{
+	# Requires a token in the Caddy service environment:
+	# CLOUDFLARE_API_TOKEN=...
+	acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+}
+
+home.example.com {
+	reverse_proxy <GLANCE_LXC_IP>:8080
+}
+
+*.home.example.com {
+	@watch host watch.home.example.com
+	handle @watch {
+		reverse_proxy <MEDIA_LXC_IP>:5055
+	}
+
+	@read host read.home.example.com
+	handle @read {
+		reverse_proxy <KOMGA_LXC_IP>:25600
+	}
+
+	@torrent host torrent.home.example.com
+	handle @torrent {
+		reverse_proxy <MEDIA_LXC_IP>:8080
+	}
+
+	@prowlarr host prowlarr.home.example.com
+	handle @prowlarr {
+		reverse_proxy <MEDIA_LXC_IP>:9696
+	}
+
+	@radarr host radarr.home.example.com
+	handle @radarr {
+		reverse_proxy <MEDIA_LXC_IP>:7878
+	}
+
+	@sonarr host sonarr.home.example.com
+	handle @sonarr {
+		reverse_proxy <MEDIA_LXC_IP>:8989
+	}
+
+	@lidarr host lidarr.home.example.com
+	handle @lidarr {
+		reverse_proxy <MEDIA_LXC_IP>:8686
+	}
+
+	@plex host plex.home.example.com
+	handle @plex {
+		reverse_proxy <PLEX_LXC_IP>:32400
+	}
+
+
+	handle {
+		respond "Unknown homelab service" 404
+	}
+}

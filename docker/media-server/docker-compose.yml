@@ -1,0 +1,173 @@
+services:
+  overseerr:
+    image: sctx/overseerr:latest
+    container_name: overseerr
+    environment:
+      - LOG_LEVEL=info
+      - TZ=${TZ}
+    ports:
+      - "5055:5055"
+    volumes:
+      - ${CONFIG_DIR}/overseerr:/app/config
+    restart: unless-stopped
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/sonarr:/config
+      - ${VAULT_MEDIA}/data/tv:${VAULT_MEDIA}/data/tv
+      - ${FORGE_MEDIA}/data/tv:${FORGE_MEDIA}/data/tv
+      - ${FORGE_MEDIA}/downloads/tv:${FORGE_MEDIA}/downloads/tv
+    ports:
+      - "8989:8989"
+    restart: unless-stopped
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/radarr:/config
+      - ${VAULT_MEDIA}/data/movies:${VAULT_MEDIA}/data/movies
+      - ${FORGE_MEDIA}/data/movies:${FORGE_MEDIA}/data/movies
+      - ${FORGE_MEDIA}/downloads/movies:${FORGE_MEDIA}/downloads/movies
+    ports:
+      - "7878:7878"
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - WEBUI_PORT=8080
+    volumes:
+      - ${CONFIG_DIR}/qbittorrent:/config
+      - ${FORGE_MEDIA}/downloads:${FORGE_MEDIA}/downloads
+      - ${VAULT_MEDIA}/downloads:${VAULT_MEDIA}/downloads
+    ports:
+      - "8080:8080"
+      - "6881:6881"
+      - "6881:6881/udp"
+    restart: unless-stopped
+
+  sabnzbd:
+    image: lscr.io/linuxserver/sabnzbd:latest
+    container_name: sabnzbd
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/sabnzbd:/config
+      - ${FORGE_MEDIA}/downloads:${FORGE_MEDIA}/downloads
+      - ${VAULT_MEDIA}/downloads:${VAULT_MEDIA}/downloads
+    ports:
+      - "8090:8080"
+    restart: unless-stopped
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/prowlarr:/config
+    ports:
+      - "9696:9696"
+    restart: unless-stopped
+
+  recyclarr:
+    image: ghcr.io/recyclarr/recyclarr:latest
+    container_name: recyclarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/recyclarr:/config
+    restart: "no"
+
+  kapowarr:
+    image: mrcas/kapowarr:latest
+    container_name: kapowarr
+    volumes:
+      - kapowarr-db:/app/db
+      - ${VAULT_MEDIA}/data/comics:${VAULT_MEDIA}/data/comics
+      - ${FORGE_MEDIA}/data/comics:${FORGE_MEDIA}/data/comics
+      - ${FORGE_MEDIA}/downloads/comics:${FORGE_MEDIA}/downloads/comics
+    ports:
+      - "5656:5656"
+    restart: unless-stopped
+
+  openbooks:
+    image: evanbuss/openbooks:latest
+    container_name: openbooks
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/openbooks:/config
+      - ${FORGE_MEDIA}/downloads/books:/torrent/books
+    ports:
+      - "9999:80"
+    command: --name ${OPENBOOKS_NAME} --no-browser-downloads true --dir /torrent --persist true --searchbot searchook
+    restart: unless-stopped
+
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:latest
+    container_name: calibre-web-automated
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/calibre-web-automated:/config
+      - ${FORGE_MEDIA}/downloads/books:/cwa-book-ingest
+      - ${FORGE_MEDIA}/data/books:${FORGE_MEDIA}/data/books
+      - ${VAULT_MEDIA}/data/books:${VAULT_MEDIA}/data/books
+    ports:
+      - "8083:8083"
+    restart: unless-stopped
+
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:latest
+    container_name: lidarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/lidarr:/config
+      - ${VAULT_MEDIA}/data/music:${VAULT_MEDIA}/data/music
+      - ${FORGE_MEDIA}/data/music:${FORGE_MEDIA}/data/music
+      - ${FORGE_MEDIA}/downloads/music:${FORGE_MEDIA}/downloads/music
+    ports:
+      - "8686:8686"
+    restart: unless-stopped
+
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    environment:
+      - LOG_LEVEL=info
+    ports:
+      - "8191:8191"
+    restart: unless-stopped
+
+volumes:
+  kapowarr-db:
